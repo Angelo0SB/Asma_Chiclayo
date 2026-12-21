@@ -10,7 +10,7 @@ from sqlalchemy import create_engine, func, select
 from sqlalchemy.orm import Session
 
 from app.db.base import Base
-from app.db.models import DailyRecord, EtlSyncLog, FuenteAsma, FuenteClima
+from app.db.models import DailyRecord, EtlSyncLog, FuenteAsma, FuenteClima, TipoEtl
 from app.db.session import engine
 from app.main import app
 from app.services.etl_locks import MINSA_SYNC_LOCK
@@ -334,3 +334,73 @@ def test_estado_real_mariadb_post_sync_minsa() -> None:
             "COMPLETADO",
             "OMITIDO_SIN_CAMBIOS",
         }
+
+
+def test_minsa_head_precheck_omite_descarga_si_etag_no_cambio() -> None:
+    """
+    Si el servidor MINSA responde HEAD con la misma firma ETag/Last-Modified/Content-Length
+    ya registrada, sync_minsa(force=False) debe omitir el GET de 170 MB y responder al instante.
+    """
+    mem_engine = create_engine("sqlite+pysqlite:///:memory:")
+    Base.metadata.create_all(bind=mem_engine)
+
+    etag_val = "abc123minsatag"
+    last_mod = "Wed, 25 Nov 2026 16:04:56 GMT"
+    content_len = "169522678"
+    marker = f"[HEAD:ETag={etag_val}|LM={last_mod}|Bytes={content_len}]"
+
+    with Session(mem_engine) as session:
+        session.add(
+            DailyRecord(
+                fecha=date(2026, 9, 1),
+                asma=5,
+                fuente_asma=FuenteAsma.MINSA_OFICIAL,
+                pm25_mean=12.0,
+                pm25_max=15.0,
+                pm25_min=9.0,
+                so2_mean=0.4,
+                so2_max=0.6,
+                so2_min=0.2,
+                temp_mean=22.0,
+                temp_max=25.0,
+                temp_min=19.0,
+                dtr=6.0,
+                humedad_mean=13.5,
+                humedad_max=14.5,
+                humedad_min=12.5,
+                fuente_clima=FuenteClima.OPEN_METEO_ARCHIVE,
+            )
+        )
+        session.add(
+            EtlSyncLog(
+                tipo=TipoEtl.MINSA_ZIP,
+                estado="COMPLETADO",
+                sha256="f" * 64,
+                filas_procesadas=61,
+                detalle=f"Sincronización MINSA completada. {marker}",
+            )
+        )
+        session.commit()
+
+    def _mock_head_only(request: httpx.Request) -> httpx.Response:
+        if request.method == "HEAD":
+            return httpx.Response(
+                200,
+                headers={
+                    "etag": f'"{etag_val}"',
+                    "last-modified": last_mod,
+                    "content-length": content_len,
+                    "content-type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                },
+            )
+        raise AssertionError("No debía ejecutar descarga GET cuando la cabecera HEAD no cambió.")
+
+    transport = httpx.MockTransport(_mock_head_only)
+    with httpx.Client(transport=transport) as client, Session(mem_engine) as session:
+        service = MinsaEtlService(http_client=client)
+        res = service.sync_minsa(session, force=False)
+
+    assert res["estado"] == "OMITIDO_SIN_CAMBIOS"
+    assert res["omitido_por_hash"] is True
+    assert res["bytes_descargados"] == 0
+    assert res["sha256"] == "f" * 64

@@ -6,7 +6,6 @@ import '../app_controller.dart';
 import 'alerts_home_tab.dart';
 import 'forecast_tab.dart';
 import 'registry_settings_tab.dart';
-import 'shap_factors_tab.dart';
 
 class HomeShellScreen extends StatefulWidget {
   final AppController controller;
@@ -28,7 +27,6 @@ class _HomeShellScreenState extends State<HomeShellScreen> {
         final screens = [
           AlertsHomeTab(controller: widget.controller),
           ForecastTab(controller: widget.controller),
-          ShapFactorsTab(controller: widget.controller),
           RegistrySettingsTab(controller: widget.controller),
         ];
 
@@ -82,11 +80,6 @@ class _HomeShellScreenState extends State<HomeShellScreen> {
                 icon: Icon(Icons.bar_chart_outlined),
                 selectedIcon: Icon(Icons.bar_chart),
                 label: 'Pronóstico',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.insights_outlined),
-                selectedIcon: Icon(Icons.insights),
-                label: 'Factores',
               ),
               NavigationDestination(
                 icon: Icon(Icons.tune_outlined),

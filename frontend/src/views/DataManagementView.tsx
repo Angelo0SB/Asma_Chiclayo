@@ -269,7 +269,7 @@ export function DataManagementView({ summary }: DataManagementViewProps) {
               {minsaMutation.isPending ? (
                 <>
                   <RefreshCw className="h-4 w-4 animate-spin" />
-                  Procesando cubo MINSA...
+                  Verificando actualización MINSA...
                 </>
               ) : (
                 <>

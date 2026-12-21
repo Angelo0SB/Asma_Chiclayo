@@ -22,22 +22,16 @@ class AppController extends ChangeNotifier {
   bool loadingData = false;
   bool checkingHealth = false;
   bool submittingManual = false;
-  bool explainLoading = false;
 
   bool autoNotifyOnAlert = true;
 
   String? dataError;
   String? healthError;
-  String? explainError;
 
   HealthResponse? health;
   DashboardSummary? summary;
   DailyPredictionsResponse? dailyPredictions;
   WeeklyPredictionsResponse? weeklyPredictions;
-  ExplainResponse? explainData;
-
-  String explainScale = 'DIARIA';
-  String? explainDate;
 
   String? _lastAutoNotifiedSignature;
 
@@ -80,9 +74,6 @@ class AppController extends ChangeNotifier {
         healthError = err.toString();
       }
 
-      _syncDefaultExplainDate();
-      await loadExplain();
-
       if (triggerAutoNotification && autoNotifyOnAlert) {
         await _maybeNotifyActiveAlert();
       }
@@ -90,80 +81,6 @@ class AppController extends ChangeNotifier {
       dataError = err.toString();
     } finally {
       loadingData = false;
-      notifyListeners();
-    }
-  }
-
-  void _syncDefaultExplainDate() {
-    if (explainScale == 'SEMANAL_WSUN') {
-      final available = availableWeeklyExplainDates;
-      if (explainDate == null || !available.contains(explainDate)) {
-        explainDate = summary?.semanaEpidemiologicaActual?.fechaDomingo ??
-            (available.isNotEmpty ? available.first : null);
-      }
-    } else {
-      final available = availableDailyExplainDates;
-      if (explainDate == null || !available.contains(explainDate)) {
-        explainDate = summary?.hoy.fecha ??
-            (available.isNotEmpty ? available.first : null);
-      }
-    }
-  }
-
-  List<String> get availableDailyExplainDates {
-    final items = dailyPredictions?.predicciones ?? summary?.pronostico7Dias ?? [];
-    final dates = items.map((e) => e.fecha).where((e) => e.isNotEmpty).toList();
-    final ref = summary?.hoy.fecha;
-    if (ref != null && ref.isNotEmpty && !dates.contains(ref)) {
-      dates.insert(0, ref);
-    }
-    return dates;
-  }
-
-  List<String> get availableWeeklyExplainDates {
-    final items = weeklyPredictions?.predicciones ?? const <WeeklyPredictionItem>[];
-    final dates =
-        items.map((e) => e.fechaDomingo).where((e) => e.isNotEmpty).toList();
-    final current = summary?.semanaEpidemiologicaActual?.fechaDomingo;
-    if (current != null && current.isNotEmpty && !dates.contains(current)) {
-      dates.add(current);
-    }
-    return dates.reversed.toList();
-  }
-
-  Future<void> setExplainScale(String scale) async {
-    if (explainScale == scale && explainData != null) return;
-    explainScale = scale;
-    explainDate = null;
-    _syncDefaultExplainDate();
-    notifyListeners();
-    await loadExplain();
-  }
-
-  Future<void> setExplainDate(String date) async {
-    explainDate = date;
-    notifyListeners();
-    await loadExplain();
-  }
-
-  Future<void> loadExplain() async {
-    final target = explainDate;
-    if (target == null || target.isEmpty) return;
-
-    explainLoading = true;
-    explainError = null;
-    notifyListeners();
-
-    try {
-      if (explainScale == 'SEMANAL_WSUN') {
-        explainData = await apiClient.fetchWeeklyExplain(target, topN: 8);
-      } else {
-        explainData = await apiClient.fetchDailyExplain(target, topN: 8);
-      }
-    } catch (err) {
-      explainError = err.toString();
-    } finally {
-      explainLoading = false;
       notifyListeners();
     }
   }

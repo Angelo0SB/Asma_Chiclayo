@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import {
   Activity,
   BarChart3,
-  BrainCircuit,
   Database,
   LayoutDashboard,
   Sliders,
@@ -10,12 +9,7 @@ import {
 
 import type { HealthResponse } from "../types/api";
 
-export type NavTabId =
-  | "dashboard"
-  | "history"
-  | "explain"
-  | "simulate"
-  | "data";
+export type NavTabId = "dashboard" | "history" | "simulate" | "data";
 
 interface AppShellProps {
   activeTab: NavTabId;
@@ -41,12 +35,6 @@ const NAV_ITEMS: Array<{
     label: "Pronóstico e Histórico",
     shortLabel: "Histórico",
     icon: BarChart3,
-  },
-  {
-    id: "explain",
-    label: "Factores de Riesgo",
-    shortLabel: "Factores",
-    icon: BrainCircuit,
   },
   {
     id: "simulate",

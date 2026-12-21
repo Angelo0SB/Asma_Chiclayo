@@ -41,7 +41,7 @@ class Settings(BaseSettings):
     MINSA_ZIP_URL: str = (
         "https://files.minsa.gob.pe/public.php/dav/files/eybndFEixWSqszX/?accept=zip"
     )
-    MINSA_HTTP_TIMEOUT_SECONDS: float = 180.0
+    MINSA_HTTP_TIMEOUT_SECONDS: float = 600.0
     ENABLE_SCHEDULER: bool = True
     SCHEDULER_WEATHER_CRON_HOUR: int = 6
     SCHEDULER_WEATHER_CRON_MINUTE: int = 0

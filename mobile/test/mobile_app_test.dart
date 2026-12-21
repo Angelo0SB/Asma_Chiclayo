@@ -10,7 +10,6 @@ import 'package:asma_chiclayo_mobile/main.dart';
 import 'package:asma_chiclayo_mobile/presentation/app_controller.dart';
 import 'package:asma_chiclayo_mobile/presentation/screens/alerts_home_tab.dart';
 import 'package:asma_chiclayo_mobile/presentation/screens/registry_settings_tab.dart';
-import 'package:asma_chiclayo_mobile/presentation/screens/shap_factors_tab.dart';
 
 class FakeAlertNotifier implements AlertNotifier {
   int shownCount = 0;
@@ -180,7 +179,7 @@ void main() {
       SharedPreferences.setMockInitialValues({});
     });
 
-    testWidgets('renderiza las 4 pestañas, SHAP, alerta local y conflicto HTTP 409',
+    testWidgets('renderiza las 3 pestañas, alerta local y conflicto HTTP 409',
         (tester) async {
       final mockApi = MockAsmaApiClient();
       final fakeNotifier = FakeAlertNotifier();
@@ -221,25 +220,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.textContaining('SE 50'), findsWidgets);
 
-      // Navegar a Pestaña 3: Factores
-      await tester.tap(find.text('Factores'));
-      await tester.pumpAndSettle();
-      expect(find.text('Factores que Explican el Riesgo'), findsOneWidget);
-      expect(find.textContaining('TreeSHAP'), findsNothing);
-      expect(find.textContaining('tesis'), findsNothing);
-      expect(find.text('PM2.5 promedio diario'), findsOneWidget);
-      final shapScrollable = find.descendant(
-        of: find.byType(ShapFactorsTab),
-        matching: find.byType(Scrollable),
-      );
-      await tester.scrollUntilVisible(
-        find.text('Resumen por Dimensión de Riesgo'),
-        300,
-        scrollable: shapScrollable.first,
-      );
-      expect(find.text('Inercia epidemiológica'), findsOneWidget);
+      // Verificar que no exista la pestaña Factores / SHAP
+      expect(find.text('Factores'), findsNothing);
 
-      // Navegar a Pestaña 4: Registro y Ajustes
+      // Navegar a Pestaña 3: Registro y Ajustes
       await tester.tap(find.text('Registro'));
       await tester.pumpAndSettle();
       expect(find.text('Registro Rápido de Casos (GERESA)'), findsOneWidget);

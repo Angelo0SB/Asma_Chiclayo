@@ -37,8 +37,6 @@ interface DashboardViewProps {
   isError: boolean;
   errorMessage?: string;
   onRetry: () => void;
-  onInspectExplainDaily: (fecha: string) => void;
-  onInspectExplainWeekly: (fechaDomingo: string) => void;
 }
 
 export function DashboardView({
@@ -47,8 +45,6 @@ export function DashboardView({
   isError,
   errorMessage,
   onRetry,
-  onInspectExplainDaily,
-  onInspectExplainWeekly,
 }: DashboardViewProps) {
   if (isLoading) {
     return (
@@ -189,13 +185,6 @@ export function DashboardView({
               modo={hoy.modo_inercia}
               diasSinDatoOficial={hoy.dias_sin_dato_oficial}
             />
-            <button
-              type="button"
-              onClick={() => onInspectExplainDaily(hoy.fecha)}
-              className="text-xs font-semibold text-[#0F766E] hover:underline"
-            >
-              Ver factores de riesgo →
-            </button>
           </div>
         </section>
 
@@ -244,13 +233,6 @@ export function DashboardView({
                   modo={manana.modo_inercia}
                   diasSinDatoOficial={manana.dias_sin_dato_oficial}
                 />
-                <button
-                  type="button"
-                  onClick={() => onInspectExplainDaily(manana.fecha)}
-                  className="text-xs font-semibold text-[#0F766E] hover:underline"
-                >
-                  Ver factores de riesgo →
-                </button>
               </div>
             </>
           ) : (
@@ -312,13 +294,6 @@ export function DashboardView({
                   modo={semana.modo_inercia}
                   diasSinDatoOficial={semana.dias_sin_dato_oficial}
                 />
-                <button
-                  type="button"
-                  onClick={() => onInspectExplainWeekly(semana.fecha_domingo)}
-                  className="text-xs font-semibold text-[#0F766E] hover:underline"
-                >
-                  Ver factores de riesgo →
-                </button>
               </div>
             </>
           ) : (
@@ -341,9 +316,6 @@ export function DashboardView({
                 Comparación de atenciones estimadas frente a alerta preventiva (9.8) y alerta crítica (11)
               </p>
             </div>
-            <span className="text-xs font-medium text-slate-500">
-              Clic en un día para ver los factores de riesgo
-            </span>
           </div>
 
           <div className="mt-4 h-64 w-full">
@@ -416,9 +388,8 @@ export function DashboardView({
                   <th className="py-2 pr-3 font-semibold">Fecha</th>
                   <th className="py-2 pr-3 font-semibold">Predicción</th>
                   <th className="py-2 pr-3 font-semibold">Semáforo</th>
-                  <th className="py-2 pr-3 font-semibold">Inercia</th>
-                  <th className="py-2 pr-3 font-semibold">PM2.5</th>
-                  <th className="py-2 text-right font-semibold">Detalle</th>
+                  <th className="py-2 pr-3 font-semibold">Tipo de estimación</th>
+                  <th className="py-2 font-semibold">PM2.5</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -447,17 +418,8 @@ export function DashboardView({
                         compact
                       />
                     </td>
-                    <td className="py-2 pr-3 text-slate-600">
+                    <td className="py-2 text-slate-600">
                       {formatNumber(d.pm25_mean, 1)} µg/m³
-                    </td>
-                    <td className="py-2 text-right">
-                      <button
-                        type="button"
-                        onClick={() => onInspectExplainDaily(d.fecha)}
-                        className="font-semibold text-[#0F766E] hover:underline"
-                      >
-                        SHAP
-                      </button>
                     </td>
                   </tr>
                 ))}

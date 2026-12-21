@@ -183,7 +183,7 @@ export async function postSyncMinsa(
     { force },
     {
       params: { force },
-      timeout: 185000,
+      timeout: 600000,
     },
   );
   return data;

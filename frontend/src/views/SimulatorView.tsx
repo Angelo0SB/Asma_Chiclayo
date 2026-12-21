@@ -8,24 +8,13 @@ import {
   Sliders,
 } from "lucide-react";
 import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  ReferenceLine,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
-
-import {
   extractApiError,
   fetchWeeklyPredictions,
   postSimulate,
 } from "../api/client";
 import { InertiaBadge } from "../components/InertiaBadge";
 import { RiskSemaphoreBadge } from "../components/RiskSemaphoreBadge";
+import { ThresholdGauge } from "../components/ThresholdGauge";
 import type { EscalaTemporal, SimulateRequest } from "../types/api";
 import { formatIsoDateShort, formatNumber } from "../utils/epidemiology";
 
@@ -178,17 +167,6 @@ export function SimulatorView({
     : baseConditionsQuery.isError
       ? extractApiError(baseConditionsQuery.error)
       : null;
-
-  const shapChartData = (
-    simData?.explicabilidad_simulada.top_factores ?? []
-  ).map((f) => ({
-    nombreCorto:
-      f.etiqueta.length > 34 ? `${f.etiqueta.slice(0, 32)}…` : f.etiqueta,
-    etiqueta: f.etiqueta,
-    variable: f.variable,
-    impacto_porcentual: f.impacto_porcentual,
-    valor_shap: f.valor_shap,
-  }));
 
   return (
     <div className="space-y-6">
@@ -622,82 +600,119 @@ export function SimulatorView({
                     </div>
                   </div>
                 </div>
+
+                <div className="mt-5 grid grid-cols-1 gap-4 border-t border-slate-100 pt-4 md:grid-cols-2">
+                  <div>
+                    <p className="mb-1.5 text-xs font-semibold text-slate-600">
+                      Escenario Base vs. Umbrales
+                    </p>
+                    <ThresholdGauge
+                      prediccion={simData.prediccion_base}
+                      corteF1={simData.corte_calibrado_f1}
+                      umbralP75={simData.umbral_alerta_p75}
+                      nivel={simData.nivel_riesgo_base}
+                      unidad={simData.escala === "DIARIA" ? "casos/día" : "casos/sem"}
+                    />
+                  </div>
+                  <div>
+                    <p className="mb-1.5 text-xs font-semibold text-teal-900">
+                      Escenario Simulado vs. Umbrales
+                    </p>
+                    <ThresholdGauge
+                      prediccion={simData.prediccion_simulada}
+                      corteF1={simData.corte_calibrado_f1}
+                      umbralP75={simData.umbral_alerta_p75}
+                      nivel={simData.nivel_riesgo_simulada}
+                      unidad={simData.escala === "DIARIA" ? "casos/día" : "casos/sem"}
+                    />
+                  </div>
+                </div>
               </div>
 
               <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
                 <h3 className="text-sm font-bold text-[#0F2942]">
-                  Factores del Escenario Simulado
+                  Resumen de Parámetros Simulados
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Top 10 factores que explican la predicción simulada ({formatNumber(simData.prediccion_simulada, 2)} casos).
+                  Comparación directa entre las condiciones reales base y los valores ingresados en el escenario.
                 </p>
 
-                <div className="mt-3 h-72 w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart
-                      data={shapChartData}
-                      layout="vertical"
-                      margin={{ top: 4, right: 20, left: 10, bottom: 4 }}
-                    >
-                      <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                      <XAxis
-                        type="number"
-                        tickFormatter={(v: number) => `${v > 0 ? "+" : ""}${v}%`}
-                        tick={{ fontSize: 11, fill: "#475569" }}
-                      />
-                      <YAxis
-                        type="category"
-                        dataKey="nombreCorto"
-                        width={205}
-                        tick={{ fontSize: 11, fill: "#1E293B" }}
-                      />
-                      <ReferenceLine x={0} stroke="#64748B" />
-                      <Tooltip
-                        formatter={(val: number) => [
-                          `${val > 0 ? "+" : ""}${formatNumber(val, 2)} %`,
-                          "Impacto multiplicativo",
-                        ]}
-                      />
-                      <Bar dataKey="impacto_porcentual" radius={[4, 4, 4, 4]}>
-                        {shapChartData.map((entry) => (
-                          <Cell
-                            key={entry.variable}
-                            fill={
-                              entry.impacto_porcentual >= 0
-                                ? "#EA580C"
-                                : "#0F766E"
-                            }
-                          />
-                        ))}
-                      </Bar>
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-
-                <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                  {simData.explicabilidad_simulada.resumen_bloques.map((b) => (
-                    <div
-                      key={b.bloque}
-                      className="rounded-lg border border-slate-200 bg-slate-50 p-2.5 text-xs"
-                    >
-                      <p className="truncate font-semibold text-slate-700">
-                        {b.bloque}
-                      </p>
-                      <p className="mt-1 text-sm font-bold text-[#0F2942]">
-                        {formatNumber(b.participacion_importancia_pct, 1)} %
-                      </p>
-                      <p
-                        className={`text-[11px] font-medium ${
-                          b.impacto_porcentual_neto >= 0
-                            ? "text-[#EA580C]"
-                            : "text-[#0F766E]"
-                        }`}
-                      >
-                        {b.impacto_porcentual_neto > 0 ? "+" : ""}
-                        {formatNumber(b.impacto_porcentual_neto, 2)} % neto
-                      </p>
-                    </div>
-                  ))}
+                <div className="mt-3 overflow-x-auto">
+                  <table className="w-full border-collapse text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-slate-200 text-slate-500">
+                        <th className="py-2 pr-3 font-semibold">Variable ambiental</th>
+                        <th className="py-2 pr-3 font-semibold">Valor base</th>
+                        <th className="py-2 pr-3 font-semibold">Valor simulado</th>
+                        <th className="py-2 text-right font-semibold">Variación</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {(
+                        [
+                          {
+                            label: "PM2.5 medio (µg/m³)",
+                            base: simData.condiciones_base["PM2.5_mean"],
+                            sim: simData.condiciones_simuladas["PM2.5_mean"],
+                            decimals: 2,
+                          },
+                          {
+                            label: "SO₂ medio (µg/m³)",
+                            base: simData.condiciones_base["SO2_mean"],
+                            sim: simData.condiciones_simuladas["SO2_mean"],
+                            decimals: 2,
+                          },
+                          {
+                            label: "Temperatura media (°C)",
+                            base: simData.condiciones_base["Temp_mean"],
+                            sim: simData.condiciones_simuladas["Temp_mean"],
+                            decimals: 1,
+                          },
+                          {
+                            label: "Amplitud térmica DTR (°C)",
+                            base: simData.condiciones_base["DTR"],
+                            sim: simData.condiciones_simuladas["DTR"],
+                            decimals: 1,
+                          },
+                          {
+                            label: "Humedad específica (g/kg)",
+                            base: simData.condiciones_base["Humedad_mean"],
+                            sim: simData.condiciones_simuladas["Humedad_mean"],
+                            decimals: 2,
+                          },
+                        ] as const
+                      ).map((row) => {
+                        const baseVal = row.base ?? 0;
+                        const simVal = row.sim ?? baseVal;
+                        const delta = simVal - baseVal;
+                        return (
+                          <tr key={row.label} className="hover:bg-slate-50">
+                            <td className="py-2 pr-3 font-medium text-slate-800">
+                              {row.label}
+                            </td>
+                            <td className="py-2 pr-3 text-slate-600">
+                              {formatNumber(baseVal, row.decimals)}
+                            </td>
+                            <td className="py-2 pr-3 font-semibold text-[#0F2942]">
+                              {formatNumber(simVal, row.decimals)}
+                            </td>
+                            <td
+                              className={`py-2 text-right font-semibold ${
+                                delta > 0.005
+                                  ? "text-[#EA580C]"
+                                  : delta < -0.005
+                                    ? "text-[#15803D]"
+                                    : "text-slate-500"
+                              }`}
+                            >
+                              {delta > 0 ? "+" : ""}
+                              {formatNumber(delta, row.decimals)}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
                 </div>
               </div>
             </>

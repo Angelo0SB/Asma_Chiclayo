@@ -7,18 +7,13 @@ import {
   fetchHealth,
 } from "./api/client";
 import { AppShell, type NavTabId } from "./components/AppShell";
-import type { EscalaTemporal } from "./types/api";
 import { DashboardView } from "./views/DashboardView";
 import { DataManagementView } from "./views/DataManagementView";
-import { ExplainShapView } from "./views/ExplainShapView";
 import { ForecastHistoryView } from "./views/ForecastHistoryView";
 import { SimulatorView } from "./views/SimulatorView";
 
 export function App() {
   const [activeTab, setActiveTab] = useState<NavTabId>("dashboard");
-  const [explainScale, setExplainScale] = useState<EscalaTemporal>("DIARIA");
-  const [explainDailyDate, setExplainDailyDate] = useState<string>("");
-  const [explainWeeklyDate, setExplainWeeklyDate] = useState<string>("");
 
   const healthQuery = useQuery({
     queryKey: ["health"],
@@ -35,18 +30,6 @@ export function App() {
   const fallbackDailyDate = summary?.fecha_referencia ?? "2026-12-09";
   const fallbackWeeklyDate =
     summary?.semana_epidemiologica_actual?.fecha_domingo ?? "";
-
-  const handleOpenExplainDaily = (fecha: string) => {
-    setExplainScale("DIARIA");
-    setExplainDailyDate(fecha);
-    setActiveTab("explain");
-  };
-
-  const handleOpenExplainWeekly = (fechaDomingo: string) => {
-    setExplainScale("SEMANAL");
-    setExplainWeeklyDate(fechaDomingo);
-    setActiveTab("explain");
-  };
 
   return (
     <AppShell
@@ -65,28 +48,11 @@ export function App() {
               : undefined
           }
           onRetry={() => void summaryQuery.refetch()}
-          onInspectExplainDaily={handleOpenExplainDaily}
-          onInspectExplainWeekly={handleOpenExplainWeekly}
         />
       )}
 
       {activeTab === "history" && (
-        <ForecastHistoryView
-          referenceDate={fallbackDailyDate}
-          onSelectExplainDaily={handleOpenExplainDaily}
-          onSelectExplainWeekly={handleOpenExplainWeekly}
-        />
-      )}
-
-      {activeTab === "explain" && (
-        <ExplainShapView
-          initialScale={explainScale}
-          initialDailyDate={explainDailyDate || fallbackDailyDate}
-          initialWeeklyDate={explainWeeklyDate || fallbackWeeklyDate}
-          lastOfficialDate={
-            summary?.estado_datos.ultima_fecha_asma_oficial ?? null
-          }
-        />
+        <ForecastHistoryView referenceDate={fallbackDailyDate} />
       )}
 
       {activeTab === "simulate" && (

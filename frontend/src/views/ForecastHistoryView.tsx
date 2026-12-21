@@ -31,8 +31,6 @@ import {
 
 interface ForecastHistoryViewProps {
   referenceDate: string;
-  onSelectExplainDaily: (fecha: string) => void;
-  onSelectExplainWeekly: (fechaDomingo: string) => void;
 }
 
 type PresetRange = "30d" | "90d" | "1y" | "all";
@@ -45,8 +43,6 @@ function shiftIsoDays(isoDate: string, deltaDays: number): string {
 
 export function ForecastHistoryView({
   referenceDate,
-  onSelectExplainDaily,
-  onSelectExplainWeekly,
 }: ForecastHistoryViewProps) {
   const [escala, setEscala] = useState<EscalaTemporal>("DIARIA");
   const [preset, setPreset] = useState<PresetRange>("90d");
@@ -425,7 +421,6 @@ export function ForecastHistoryView({
                   <th className="py-2 pr-3 font-semibold">PM2.5 (µg/m³)</th>
                   <th className="py-2 pr-3 font-semibold">Temp (°C)</th>
                   <th className="py-2 pr-3 font-semibold">Humedad (g/kg)</th>
-                  <th className="py-2 text-right font-semibold">Factores</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -456,15 +451,6 @@ export function ForecastHistoryView({
                     <td className="py-2 pr-3 text-slate-600">
                       {formatNumber(item.humedad_mean, 2)}
                     </td>
-                    <td className="py-2 text-right">
-                      <button
-                        type="button"
-                        onClick={() => onSelectExplainDaily(item.fecha)}
-                        className="font-semibold text-[#0F766E] hover:underline"
-                      >
-                        Explicar
-                      </button>
-                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -479,7 +465,6 @@ export function ForecastHistoryView({
                   <th className="py-2 pr-3 font-semibold">Predicción</th>
                   <th className="py-2 pr-3 font-semibold">Semáforo</th>
                   <th className="py-2 pr-3 font-semibold">Estimación</th>
-                  <th className="py-2 text-right font-semibold">Factores</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -508,15 +493,6 @@ export function ForecastHistoryView({
                     </td>
                     <td className="py-2 pr-3 text-slate-600">
                       {w.modo_inercia} ({w.dias_sin_dato_oficial} d)
-                    </td>
-                    <td className="py-2 text-right">
-                      <button
-                        type="button"
-                        onClick={() => onSelectExplainWeekly(w.fecha_domingo)}
-                        className="font-semibold text-[#0F766E] hover:underline"
-                      >
-                        Explicar
-                      </button>
                     </td>
                   </tr>
                 ))}

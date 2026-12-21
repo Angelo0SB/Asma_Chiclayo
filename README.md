@@ -9,7 +9,7 @@ Plataforma de alerta temprana epidemiológica en doble escala temporal (**Diaria
 | Componente | Tecnología | Rol |
 | --- | --- | --- |
 | `backend/` | Python 3.13 · FastAPI · SQLAlchemy · MariaDB 10.6 · LightGBM 4.6.0 · SHAP 0.54.1 · APScheduler | API REST `/api/v1/`, inferencia **LightGBM Poisson — Doble Escala**, explicabilidad local TreeSHAP, simulador *what-if* y ETL automatizado (Open-Meteo + MINSA VertiPaq). |
-| `frontend/` | React · Vite · TypeScript · Tailwind CSS · Recharts · TanStack Query | Panel web gerencial/epidemiológico para GERESA Lambayeque y hospitales de Chiclayo (5 vistas operativas, servido vía Nginx con proxy `/api/`). |
+| `frontend/` | React · Vite · TypeScript · Tailwind CSS · Recharts · TanStack Query | Panel web gerencial/epidemiológico para GERESA Lambayeque y hospitales de Chiclayo (4 vistas operativas, servido vía Nginx con proxy `/api/`). |
 | `mobile/` | Flutter · Dart · Dio · `fl_chart` · `flutter_local_notifications` | Aplicación móvil Android nativa de alertas en campo conectada por HTTPS al servidor de producción en Kiri. |
 | `docker-compose.yml` | Docker Compose (`db`, `backend`, `frontend`) | Orquestación liviana para ejecución en la VM **Kiri**. |
 
@@ -63,10 +63,9 @@ flutter build apk --release
 El instalador generado se ubica en `mobile/build/app/outputs/flutter-apk/app-release.apk`.
 
 ### Funcionalidades operativas
-1. **Inicio / Alertas:** semáforo oficial de 4 niveles (Hoy, Mañana y Semana W-SUN), barras frente a `Corte F1` y `Umbral P75`, insignia de `modo_inercia` (`REAL`, `MIXTO`, `RECURSIVO`) y condiciones ambientales de Chiclayo (`PM2.5` vs. límite OMS `15 µg/m³`, `SO₂`, temperatura, `DTR` y humedad específica en `g/kg`).
-2. **Pronóstico:** gráfico interactivo `fl_chart` para los próximos 7 días y últimas 12 semanas epidemiológicas (`W-SUN`).
-3. **Factores (TreeSHAP):** descomposición local divergente (top 8 impulsores en espacio `log-margin`) y resumen por los 4 bloques de la tesis.
-4. **Registro y Estado del Servicio:** ingreso rápido de casos `MANUAL_GERESA` (con protección ante conflictos `HTTP 409`), estado de sincronización MINSA/Open-Meteo, verificación operativa del servicio y notificaciones locales de alerta.
+1. **Inicio / Alertas:** semáforo oficial de 4 niveles (Hoy, Mañana y Semana Epidemiológica), barras frente a alerta preventiva y crítica, indicador de estimación (`Datos oficiales al día`, `Estimación combinada` o `Estimación proyectada`) y condiciones ambientales de Chiclayo (`PM2.5` vs. límite OMS `15 µg/m³`, `SO₂`, temperatura, `DTR` y humedad específica en `g/kg`).
+2. **Pronóstico:** gráfico interactivo `fl_chart` para los próximos 7 días y últimas 12 semanas epidemiológicas.
+3. **Registro y Estado del Servicio:** ingreso rápido de casos `MANUAL_GERESA` (con protección ante conflictos `HTTP 409`), estado de sincronización MINSA/Open-Meteo, verificación operativa del servicio y notificaciones locales de alerta.
 
 ---
 

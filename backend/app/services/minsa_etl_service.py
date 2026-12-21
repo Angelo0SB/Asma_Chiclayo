@@ -60,6 +60,49 @@ class MinsaEtlService:
         self._zip_url = zip_url or settings.MINSA_ZIP_URL
         self._timeout_seconds = timeout_seconds or settings.MINSA_HTTP_TIMEOUT_SECONDS
 
+    @staticmethod
+    def _build_remote_signature(headers: dict[str, str]) -> str | None:
+        """Construye firma ligera ETag/Last-Modified/Content-Length desde cabeceras HTTP."""
+        etag = (headers.get("etag") or "").strip().strip('"')
+        last_mod = (headers.get("last_modified") or "").strip()
+        content_len = (headers.get("content_length") or "").strip()
+        if not etag and not last_mod:
+            return None
+        return f"ETag={etag}|LM={last_mod}|Bytes={content_len}"
+
+    def _consultar_cabecera_remota(self) -> tuple[str | None, dict[str, str]]:
+        """
+        Realiza una consulta ligera HEAD al servidor MINSA para detectar en <1 s
+        si el archivo oficial cambió sin descargar los ~170 MB completos.
+        """
+        own_client = self._external_client is None
+        client = (
+            self._external_client
+            if self._external_client is not None
+            else httpx.Client(
+                timeout=httpx.Timeout(15.0, connect=10.0),
+                follow_redirects=True,
+            )
+        )
+        try:
+            response = client.head(self._zip_url)
+            if response.status_code >= 400:
+                return None, {}
+            headers_info = {
+                "content_type": response.headers.get("content-type", ""),
+                "content_disposition": response.headers.get("content-disposition", ""),
+                "last_modified": response.headers.get("last-modified", ""),
+                "etag": response.headers.get("etag", ""),
+                "content_length": response.headers.get("content-length", ""),
+            }
+            return self._build_remote_signature(headers_info), headers_info
+        except Exception as exc:
+            logger.warning("Pre-verificación HEAD en MINSA no disponible: %s", exc)
+            return None, {}
+        finally:
+            if own_client:
+                client.close()
+
     def _descargar_streaming_a_disco(
         self,
         dest_path: Path,
@@ -90,6 +133,8 @@ class MinsaEtlService:
                         "content-disposition", ""
                     ),
                     "last_modified": response.headers.get("last-modified", ""),
+                    "etag": response.headers.get("etag", ""),
+                    "content_length": response.headers.get("content-length", ""),
                 }
                 with open(dest_path, "wb") as fh:
                     for chunk in response.iter_bytes(chunk_size=STREAM_CHUNK_BYTES):
@@ -363,17 +408,24 @@ class MinsaEtlService:
         temp_dir = Path(tempfile.mkdtemp(prefix="minsa_etl_"))
         sha256_hex: str | None = None
         try:
-            payload_path = temp_dir / "minsa_payload.bin"
-            sha256_hex, bytes_descargados, headers_info = (
-                self._descargar_streaming_a_disco(payload_path)
-            )
-
+            last_ok: EtlSyncLog | None = None
+            last_skip: EtlSyncLog | None = None
+            has_minsa_rows = False
             if not force:
                 last_ok = db.scalar(
                     select(EtlSyncLog)
                     .where(
                         EtlSyncLog.tipo == TipoEtl.MINSA_ZIP,
                         EtlSyncLog.estado == "COMPLETADO",
+                    )
+                    .order_by(EtlSyncLog.id.desc())
+                    .limit(1)
+                )
+                last_skip = db.scalar(
+                    select(EtlSyncLog)
+                    .where(
+                        EtlSyncLog.tipo == TipoEtl.MINSA_ZIP,
+                        EtlSyncLog.estado == "OMITIDO_SIN_CAMBIOS",
                     )
                     .order_by(EtlSyncLog.id.desc())
                     .limit(1)
@@ -389,6 +441,60 @@ class MinsaEtlService:
                     )
                     > 0
                 )
+
+                if last_ok is not None and has_minsa_rows:
+                    remote_sig, head_headers = self._consultar_cabecera_remota()
+                    if remote_sig:
+                        marker = f"[HEAD:{remote_sig}]"
+                        ok_matches = marker in (last_ok.detalle or "")
+                        skip_matches = (
+                            last_skip is not None
+                            and last_skip.sha256 == last_ok.sha256
+                            and marker in (last_skip.detalle or "")
+                        )
+                        if ok_matches or skip_matches:
+                            msg = (
+                                "Datos oficiales MINSA sin cambios publicados desde el "
+                                f"último corte. {marker}"
+                            )
+                            skip_log = EtlSyncLog(
+                                tipo=TipoEtl.MINSA_ZIP,
+                                estado="OMITIDO_SIN_CAMBIOS",
+                                sha256=last_ok.sha256,
+                                filas_procesadas=0,
+                                detalle=msg,
+                            )
+                            db.add(skip_log)
+                            db.commit()
+                            db.refresh(skip_log)
+                            logger.info(msg)
+                            return {
+                                "estado": "OMITIDO_SIN_CAMBIOS",
+                                "omitido_por_hash": True,
+                                "etl_log_id": skip_log.id,
+                                "sha256": last_ok.sha256,
+                                "bytes_descargados": 0,
+                                "fecha_min_publicada_minsa": None,
+                                "fecha_max_publicada_minsa": None,
+                                "filas_totales_cubo": None,
+                                "dias_actualizados_minsa": 0,
+                                "dias_con_cero_explicito": 0,
+                                "sobrescritos_manual_geresa": 0,
+                                "dias_protegidos_seed": 0,
+                                "clima_sincronizado_automaticamente": False,
+                                "estructura_archivo": head_headers,
+                                "reconciliacion_tesis": None,
+                                "mensaje": msg,
+                            }
+
+            payload_path = temp_dir / "minsa_payload.bin"
+            sha256_hex, bytes_descargados, headers_info = (
+                self._descargar_streaming_a_disco(payload_path)
+            )
+            get_sig = self._build_remote_signature(headers_info)
+            head_tag = f" [HEAD:{get_sig}]" if get_sig else ""
+
+            if not force:
                 if (
                     last_ok is not None
                     and last_ok.sha256 == sha256_hex
@@ -396,7 +502,7 @@ class MinsaEtlService:
                 ):
                     msg = (
                         f"Archivo MINSA sin cambios (SHA-256={sha256_hex[:12]}...); "
-                        "se omite reproceso para ahorrar cómputo en Kiri."
+                        f"se omite reproceso para ahorrar cómputo en Kiri.{head_tag}"
                     )
                     skip_log = EtlSyncLog(
                         tipo=TipoEtl.MINSA_ZIP,
@@ -523,7 +629,7 @@ class MinsaEtlService:
                 f"desde MANUAL_GERESA, {dias_protegidos_seed} protegidos SEED_TESIS). "
                 f"Reconciliación semilla: {reconciliacion['dias_coincidentes_exactos']}/"
                 f"{reconciliacion['dias_evaluados']} días exactos "
-                f"({reconciliacion['porcentaje_coincidencia_exacta']}%)."
+                f"({reconciliacion['porcentaje_coincidencia_exacta']}%).{head_tag}"
             )
             etl_log = EtlSyncLog(
                 tipo=TipoEtl.MINSA_ZIP,

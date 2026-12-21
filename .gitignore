@@ -1,0 +1,32 @@
+# Variables de entorno locales
+.env
+.env.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+
+# Frontend (Node / Vite)
+frontend/node_modules/
+frontend/dist/
+
+# Mobile (Flutter / Android)
+mobile/build/
+mobile/.dart_tool/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+*.apk
+*.aab
+
+# Logs y temporales ETL / Sistema
+*.log
+*.tmp
+*.temp
+.DS_Store
+Thumbs.db

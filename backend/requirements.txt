@@ -1,0 +1,32 @@
+# Núcleo científico y ML (paridad exacta con entrenamiento Google Colab Python 3.13)
+pandas==2.2.3
+numpy==2.4.6
+scikit-learn==1.6.1
+lightgbm==4.6.0
+shap==0.54.1
+joblib==1.6.0
+openpyxl==3.1.5
+
+# Framework API y configuración
+fastapi==0.166.0
+uvicorn[standard]==0.56.0
+pydantic-settings==2.16.4
+python-multipart==0.0.34
+
+# Persistencia MariaDB 10.6
+sqlalchemy==2.0.40
+pymysql==1.2.4
+cryptography==51.0.1
+
+# Cliente HTTP, tareas programadas y pruebas automatizadas
+httpx==0.29.0
+apscheduler==3.11.3
+pytest==9.2.0
+
+# Lector columnar VertiPaq / Power Pivot para cubo oficial MINSA (bajo consumo RAM con on_disk=True)
+pbixray==0.15.5
+xpress9==0.3.9
+xpress8==0.1.1
+xmhuffman==0.3.2
+kaitaistruct==0.11
+apsw==3.54.1.0

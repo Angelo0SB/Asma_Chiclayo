@@ -5,6 +5,7 @@ import logging
 from pathlib import Path
 import shutil
 import tempfile
+import time
 from typing import Any
 import zipfile
 
@@ -25,6 +26,14 @@ SEED_CUTOFF_DATE = date(2026, 8, 31)
 LIVE_MINSA_START_DATE = date(2026, 9, 1)
 STREAM_CHUNK_BYTES = 262_144
 VERTIPAQ_CHUNK_ROWS = 500_000
+DEFAULT_USER_AGENT = "Mozilla/5.0 (compatible; VigilanciaAsmaChiclayo/1.0)"
+TRANSIENT_HTTP_ERRORS = (
+    httpx.RemoteProtocolError,
+    httpx.ConnectError,
+    httpx.ReadTimeout,
+    httpx.ConnectTimeout,
+    httpx.ReadError,
+)
 
 
 @dataclass
@@ -53,12 +62,16 @@ class MinsaEtlService:
         weather_service: OpenMeteoService | None = None,
         zip_url: str | None = None,
         timeout_seconds: float | None = None,
+        max_download_retries: int = 3,
+        retry_delay_seconds: float = 1.5,
     ) -> None:
         settings = get_settings()
         self._external_client = http_client
         self._weather_service = weather_service
         self._zip_url = zip_url or settings.MINSA_ZIP_URL
         self._timeout_seconds = timeout_seconds or settings.MINSA_HTTP_TIMEOUT_SECONDS
+        self._max_download_retries = max(1, int(max_download_retries))
+        self._retry_delay_seconds = max(0.0, float(retry_delay_seconds))
 
     @staticmethod
     def _build_remote_signature(headers: dict[str, str]) -> str | None:
@@ -80,24 +93,41 @@ class MinsaEtlService:
             self._external_client
             if self._external_client is not None
             else httpx.Client(
-                timeout=httpx.Timeout(15.0, connect=10.0),
+                timeout=httpx.Timeout(20.0, connect=10.0),
                 follow_redirects=True,
+                headers={"User-Agent": DEFAULT_USER_AGENT},
             )
         )
         try:
-            response = client.head(self._zip_url)
-            if response.status_code >= 400:
-                return None, {}
-            headers_info = {
-                "content_type": response.headers.get("content-type", ""),
-                "content_disposition": response.headers.get("content-disposition", ""),
-                "last_modified": response.headers.get("last-modified", ""),
-                "etag": response.headers.get("etag", ""),
-                "content_length": response.headers.get("content-length", ""),
-            }
-            return self._build_remote_signature(headers_info), headers_info
-        except Exception as exc:
-            logger.warning("Pre-verificación HEAD en MINSA no disponible: %s", exc)
+            for intento in range(1, 3):
+                try:
+                    response = client.head(
+                        self._zip_url, headers={"User-Agent": DEFAULT_USER_AGENT}
+                    )
+                    if response.status_code >= 400:
+                        return None, {}
+                    headers_info = {
+                        "content_type": response.headers.get("content-type", ""),
+                        "content_disposition": response.headers.get(
+                            "content-disposition", ""
+                        ),
+                        "last_modified": response.headers.get("last-modified", ""),
+                        "etag": response.headers.get("etag", ""),
+                        "content_length": response.headers.get("content-length", ""),
+                    }
+                    return self._build_remote_signature(headers_info), headers_info
+                except TRANSIENT_HTTP_ERRORS as exc:
+                    if intento < 2:
+                        time.sleep(self._retry_delay_seconds)
+                        continue
+                    logger.warning(
+                        "Pre-verificación HEAD en MINSA no disponible tras 2 intentos: %s",
+                        exc,
+                    )
+                    return None, {}
+                except Exception as exc:
+                    logger.warning("Pre-verificación HEAD en MINSA no disponible: %s", exc)
+                    return None, {}
             return None, {}
         finally:
             if own_client:
@@ -115,41 +145,68 @@ class MinsaEtlService:
             else httpx.Client(
                 timeout=httpx.Timeout(self._timeout_seconds, connect=30.0),
                 follow_redirects=True,
+                headers={"User-Agent": DEFAULT_USER_AGENT},
             )
         )
 
-        hasher = hashlib.sha256()
-        total_bytes = 0
-        headers_info: dict[str, str] = {}
+        last_net_exc: Exception | None = None
         try:
-            with client.stream("GET", self._zip_url) as response:
-                if response.status_code >= 400:
-                    raise RuntimeError(
-                        f"El servidor MINSA respondió HTTP {response.status_code}."
+            for intento in range(1, self._max_download_retries + 1):
+                hasher = hashlib.sha256()
+                total_bytes = 0
+                headers_info: dict[str, str] = {}
+                try:
+                    with client.stream(
+                        "GET",
+                        self._zip_url,
+                        headers={"User-Agent": DEFAULT_USER_AGENT},
+                    ) as response:
+                        if response.status_code >= 400:
+                            raise RuntimeError(
+                                f"El servidor MINSA respondió HTTP {response.status_code}."
+                            )
+                        headers_info = {
+                            "content_type": response.headers.get("content-type", ""),
+                            "content_disposition": response.headers.get(
+                                "content-disposition", ""
+                            ),
+                            "last_modified": response.headers.get("last-modified", ""),
+                            "etag": response.headers.get("etag", ""),
+                            "content_length": response.headers.get("content-length", ""),
+                        }
+                        with open(dest_path, "wb") as fh:
+                            for chunk in response.iter_bytes(chunk_size=STREAM_CHUNK_BYTES):
+                                if chunk:
+                                    fh.write(chunk)
+                                    hasher.update(chunk)
+                                    total_bytes += len(chunk)
+                    if total_bytes == 0:
+                        raise RuntimeError(
+                            "El archivo descargado desde MINSA está vacío (0 bytes)."
+                        )
+                    return hasher.hexdigest(), total_bytes, headers_info
+                except TRANSIENT_HTTP_ERRORS as exc:
+                    last_net_exc = exc
+                    if dest_path.exists():
+                        dest_path.unlink(missing_ok=True)
+                    logger.warning(
+                        "Intento %s/%s interrumpido al descargar desde MINSA REUNIS: %s",
+                        intento,
+                        self._max_download_retries,
+                        exc,
                     )
-                headers_info = {
-                    "content_type": response.headers.get("content-type", ""),
-                    "content_disposition": response.headers.get(
-                        "content-disposition", ""
-                    ),
-                    "last_modified": response.headers.get("last-modified", ""),
-                    "etag": response.headers.get("etag", ""),
-                    "content_length": response.headers.get("content-length", ""),
-                }
-                with open(dest_path, "wb") as fh:
-                    for chunk in response.iter_bytes(chunk_size=STREAM_CHUNK_BYTES):
-                        if chunk:
-                            fh.write(chunk)
-                            hasher.update(chunk)
-                            total_bytes += len(chunk)
+                    if intento < self._max_download_retries:
+                        time.sleep(self._retry_delay_seconds * intento)
+                        continue
+            logger.error("Agotados los reintentos contra MINSA REUNIS: %s", last_net_exc)
+            raise RuntimeError(
+                "El servidor externo de MINSA REUNIS no respondió o la conexión se "
+                "interrumpió temporalmente. Verifique su conexión a internet e intente "
+                "nuevamente en unos minutos."
+            ) from last_net_exc
         finally:
             if own_client:
                 client.close()
-
-        if total_bytes == 0:
-            raise RuntimeError("El archivo descargado desde MINSA está vacío (0 bytes).")
-
-        return hasher.hexdigest(), total_bytes, headers_info
 
     @staticmethod
     def _resolver_ruta_modelo(

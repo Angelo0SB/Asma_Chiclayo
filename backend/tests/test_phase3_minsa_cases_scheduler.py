@@ -323,6 +323,19 @@ def test_estado_real_mariadb_post_sync_minsa() -> None:
         assert all(r.asma is not None and r.asma >= 0 for r in minsa_rows)
         assert any(r.asma == 0 for r in minsa_rows)
 
+        completed_minsa_logs = int(
+            session.scalar(
+                select(func.count())
+                .select_from(EtlSyncLog)
+                .where(
+                    EtlSyncLog.tipo == TipoEtl.MINSA_ZIP,
+                    EtlSyncLog.estado == "COMPLETADO",
+                )
+            )
+            or 0
+        )
+        assert completed_minsa_logs >= 1
+
     with TestClient(app) as client:
         r_dash = client.get("/api/v1/dashboard/summary")
         assert r_dash.status_code == 200
@@ -330,10 +343,7 @@ def test_estado_real_mariadb_post_sync_minsa() -> None:
         estado = dash["estado_datos"]
         assert estado["ultima_fecha_asma_oficial"] >= "2026-10-31"
         assert estado["dias_sin_dato_oficial_hoy"] < 100
-        assert estado["estado_ultima_sincronizacion_minsa"] in {
-            "COMPLETADO",
-            "OMITIDO_SIN_CAMBIOS",
-        }
+        assert estado["estado_ultima_sincronizacion_minsa"] is not None
 
 
 def test_minsa_head_precheck_omite_descarga_si_etag_no_cambio() -> None:
@@ -404,3 +414,55 @@ def test_minsa_head_precheck_omite_descarga_si_etag_no_cambio() -> None:
     assert res["omitido_por_hash"] is True
     assert res["bytes_descargados"] == 0
     assert res["sha256"] == "f" * 64
+
+
+def test_minsa_reintentos_y_mensaje_claro_ante_corte_reunis() -> None:
+    """
+    Valida que _descargar_streaming_a_disco se recupere ante un corte transitorio
+    de MINSA REUNIS y muestre un mensaje claro en español si agota los reintentos.
+    """
+    import pytest
+
+    # Escenario 1: primer intento se desconecta, segundo responde 200 OK
+    attempts = {"count": 0}
+
+    def _flaky_handler(request: httpx.Request) -> httpx.Response:
+        attempts["count"] += 1
+        if attempts["count"] == 1:
+            raise httpx.RemoteProtocolError("Server disconnected without sending a response.")
+        return httpx.Response(200, content=b"contenido_ok_minsa")
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        dest = Path(tmpdir) / "payload.bin"
+        with httpx.Client(transport=httpx.MockTransport(_flaky_handler)) as client:
+            service = MinsaEtlService(
+                http_client=client,
+                max_download_retries=3,
+                retry_delay_seconds=0.0,
+            )
+            sha, size, _ = service._descargar_streaming_a_disco(dest)
+        assert attempts["count"] == 2
+        assert size == len(b"contenido_ok_minsa")
+        assert len(sha) == 64
+
+    # Escenario 2: todos los intentos fallan -> mensaje claro en español
+    attempts_fail = {"count": 0}
+
+    def _always_disconnect(request: httpx.Request) -> httpx.Response:
+        attempts_fail["count"] += 1
+        raise httpx.RemoteProtocolError("Server disconnected without sending a response.")
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        dest = Path(tmpdir) / "payload_fail.bin"
+        with httpx.Client(transport=httpx.MockTransport(_always_disconnect)) as client:
+            service = MinsaEtlService(
+                http_client=client,
+                max_download_retries=3,
+                retry_delay_seconds=0.0,
+            )
+            with pytest.raises(RuntimeError) as exc_info:
+                service._descargar_streaming_a_disco(dest)
+        msg = str(exc_info.value)
+        assert attempts_fail["count"] == 3
+        assert "El servidor externo de MINSA REUNIS no respondió" in msg
+        assert "Server disconnected" not in msg

@@ -155,9 +155,15 @@ def sync_minsa_endpoint(
         try:
             resultado = service.sync_minsa(db=db, force=effective_force)
         except Exception as exc:
+            err_text = str(exc)
+            detail = (
+                err_text
+                if err_text.startswith("El servidor externo de MINSA REUNIS")
+                else f"No se pudo completar la actualización desde MINSA REUNIS: {err_text}"
+            )
             raise HTTPException(
                 status_code=status.HTTP_502_BAD_GATEWAY,
-                detail=f"No se pudo completar la sincronización con el cubo oficial MINSA: {exc}",
+                detail=detail,
             ) from exc
 
         if not resultado.get("omitido_por_hash", False):

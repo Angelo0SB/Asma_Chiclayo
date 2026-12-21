@@ -33,7 +33,7 @@ def _hourly_json_to_dataframe(payload: dict[str, Any], columns: list[str]) -> pd
     hourly = payload.get("hourly") or {}
     times = hourly.get("time") or []
     if not times:
-        return pd.DataFrame(columns=columns)
+        return pd.DataFrame(columns=columns, dtype=float)
 
     data: dict[str, Any] = {}
     for col in columns:
@@ -149,7 +149,7 @@ class OpenMeteoService:
 
         try:
             # 1. Meteorología histórica (archive) y reciente/futura (forecast)
-            df_w_arch = pd.DataFrame(columns=weather_cols)
+            df_w_arch = pd.DataFrame(columns=weather_cols, dtype=float)
             archive_complete_dates: set[date] = set()
             archive_limit = today - timedelta(days=2)
             called_archive_weather = False
@@ -184,7 +184,7 @@ class OpenMeteoService:
                         if d < today and int(cnt) == 24
                     }
 
-            df_w_fc = pd.DataFrame(columns=weather_cols)
+            df_w_fc = pd.DataFrame(columns=weather_cols, dtype=float)
             if target_end >= today - timedelta(days=7):
                 days_back = (today - resolved_start).days + 1
                 if called_archive_weather:
@@ -212,7 +212,7 @@ class OpenMeteoService:
             df_w = df_w.reindex(full_index)
 
             # 2. Calidad del aire (histórico hasta hoy - 1 y reciente/futuro vía past_days/forecast_days)
-            df_aq_hist = pd.DataFrame(columns=aq_cols)
+            df_aq_hist = pd.DataFrame(columns=aq_cols, dtype=float)
             aq_hist_limit = today - timedelta(days=1)
             if resolved_start <= today - timedelta(days=2):
                 aq_end = min(target_end, aq_hist_limit)
@@ -230,7 +230,7 @@ class OpenMeteoService:
                 )
                 df_aq_hist = _hourly_json_to_dataframe(aq_hist_json, aq_cols)
 
-            df_aq_fc = pd.DataFrame(columns=aq_cols)
+            df_aq_fc = pd.DataFrame(columns=aq_cols, dtype=float)
             if target_end >= today - timedelta(days=6):
                 aq_fc_json = self._get_json(
                     client,
@@ -261,6 +261,7 @@ class OpenMeteoService:
         ).fillna(FALLBACK_PRESSURE_HPA)
 
         for col in ("temperature_2m", "relative_humidity_2m"):
+            merged[col] = pd.to_numeric(merged[col], errors="coerce").astype(float)
             if merged[col].isna().any():
                 merged[col] = merged[col].interpolate(method="time").ffill().bfill()
             if merged[col].isna().any():

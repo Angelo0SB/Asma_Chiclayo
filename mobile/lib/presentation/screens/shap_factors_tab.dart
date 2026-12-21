@@ -37,7 +37,7 @@ class ShapFactorsTab extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Explicabilidad Local TreeSHAP',
+                    'Factores que Explican el Riesgo',
                     style: TextStyle(
                       fontSize: 15.5,
                       fontWeight: FontWeight.w700,
@@ -46,7 +46,7 @@ class ShapFactorsTab extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   const Text(
-                    'Contribución multiplicativa en espacio log-margin de los 4 bloques de la tesis',
+                    'Variables que aumentan o reducen las emergencias esperadas respecto al promedio habitual de Chiclayo.',
                     style: TextStyle(fontSize: 12, color: AppTheme.slateMuted),
                   ),
                   const SizedBox(height: 12),
@@ -60,7 +60,7 @@ class ShapFactorsTab extends StatelessWidget {
                       ButtonSegment(
                         value: 'SEMANAL_WSUN',
                         icon: Icon(Icons.view_week_outlined, size: 17),
-                        label: Text('Semana W-SUN'),
+                        label: Text('Escala Semanal'),
                       ),
                     ],
                     selected: {controller.explainScale},
@@ -75,7 +75,7 @@ class ShapFactorsTab extends StatelessWidget {
                           : dates.first,
                       decoration: InputDecoration(
                         labelText: isWeekly
-                            ? 'Domingo de cierre (W-SUN)'
+                            ? 'Domingo de cierre'
                             : 'Fecha objetivo',
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 12,
@@ -123,7 +123,7 @@ class ShapFactorsTab extends StatelessWidget {
                     const SizedBox(height: 10),
                     FilledButton(
                       onPressed: () => controller.loadExplain(),
-                      child: const Text('Reintentar SHAP'),
+                      child: const Text('Reintentar análisis'),
                     ),
                   ],
                 ),
@@ -139,7 +139,7 @@ class ShapFactorsTab extends StatelessWidget {
             const Card(
               child: Padding(
                 padding: EdgeInsets.all(16),
-                child: Text('Seleccione una fecha para visualizar TreeSHAP.'),
+                child: Text('Seleccione una fecha para consultar los factores de riesgo.'),
               ),
             ),
         ],
@@ -182,22 +182,16 @@ class _ExplainSummaryCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: _MiniStat(
-                    label: 'Base poblacional',
-                    value: '${exp.baseValueCasos.toStringAsFixed(2)} casos',
+                    label: 'Promedio habitual',
+                    value: '${exp.baseValueCasos.toStringAsFixed(1)} casos',
                   ),
                 ),
+                const SizedBox(width: 12),
                 Expanded(
                   child: _MiniStat(
-                    label: 'Predicción LightGBM',
-                    value: '${explain.prediccion.toStringAsFixed(2)} casos',
+                    label: 'Estimación actual',
+                    value: '${explain.prediccion.toStringAsFixed(1)} casos',
                     valueColor: explain.nivelRiesgo.color,
-                  ),
-                ),
-                Expanded(
-                  child: _MiniStat(
-                    label: 'Aditividad exp(Σ)',
-                    value:
-                        '${exp.verificacionAditividadCasos.toStringAsFixed(2)} casos',
                   ),
                 ),
               ],
@@ -268,7 +262,7 @@ class _TopDriversCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'Top 8 Impulsores del Riesgo (TreeSHAP)',
+              'Principales Factores de Riesgo',
               style: TextStyle(
                 fontSize: 14.5,
                 fontWeight: FontWeight.w700,
@@ -277,12 +271,12 @@ class _TopDriversCard extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             const Text(
-              'Naranja/rojo incrementa la tasa esperada; verde azulado la reduce.',
+              'Naranja aumenta el riesgo esperado; verde azulado lo reduce.',
               style: TextStyle(fontSize: 11.5, color: AppTheme.slateMuted),
             ),
             const SizedBox(height: 12),
             if (top.isEmpty)
-              const Text('No hay factores SHAP disponibles.')
+              const Text('No hay factores de riesgo disponibles.')
             else
               for (final f in top) ...[
                 _DivergingFactorRow(factor: f, maxAbsPct: maxAbsPct),
@@ -338,7 +332,7 @@ class _DivergingFactorRow extends StatelessWidget {
         ),
         const SizedBox(height: 2),
         Text(
-          '${factor.bloque} · Valor: ${factor.valorVariable.toStringAsFixed(2)} · SHAP log: ${factor.valorShap.toStringAsFixed(4)}',
+          '${factor.bloque} · Valor medido: ${factor.valorVariable.toStringAsFixed(2)}',
           style: const TextStyle(fontSize: 11, color: AppTheme.slateMuted),
         ),
         const SizedBox(height: 4),
@@ -402,7 +396,7 @@ class _ThesisBlocksCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'Resumen por Bloques de la Tesis',
+              'Resumen por Dimensión de Riesgo',
               style: TextStyle(
                 fontSize: 14.5,
                 fontWeight: FontWeight.w700,

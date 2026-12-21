@@ -44,8 +44,8 @@ const NAV_ITEMS: Array<{
   },
   {
     id: "explain",
-    label: "Explicabilidad TreeSHAP",
-    shortLabel: "TreeSHAP",
+    label: "Factores de Riesgo",
+    shortLabel: "Factores",
     icon: BrainCircuit,
   },
   {
@@ -56,8 +56,8 @@ const NAV_ITEMS: Array<{
   },
   {
     id: "data",
-    label: "Gestión de Datos y ETL MINSA",
-    shortLabel: "Datos y ETL",
+    label: "Gestión de Datos",
+    shortLabel: "Datos",
     icon: Database,
   },
 ];
@@ -113,12 +113,12 @@ export function AppShell({
                 />
                 {health
                   ? dbOk && modelsOk
-                    ? `API operativa · ${health.base_datos.registros_diarios_cargados.toLocaleString("es-PE")} días en MariaDB`
+                    ? `Sistema operativo · ${health.base_datos.registros_diarios_cargados.toLocaleString("es-PE")} días registrados`
                     : "Verificando servicio"
-                  : "Conectando con API..."}
+                  : "Conectando con el servicio..."}
               </span>
               <span className="rounded-full border border-slate-200 bg-slate-100 px-2.5 py-1 font-medium text-slate-700">
-                109 vars. diarias · 48 vars. W-SUN
+                Vigilancia Diaria y Semanal
               </span>
             </div>
           </div>
@@ -158,10 +158,10 @@ export function AppShell({
       <footer className="mt-10 border-t border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-4 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <span>
-            Sistema Predictivo Epidemiológico · Provincia de Chiclayo (lat −6.7714, lon −79.8409)
+            Sistema Predictivo Epidemiológico · Provincia de Chiclayo, Lambayeque
           </span>
           <span>
-            Modelo oficial: LightGBM Poisson (Doble Escala) · Humedad específica en g/kg
+            Modelo oficial: LightGBM Poisson — Doble Escala · Humedad específica en g/kg
           </span>
         </div>
       </footer>

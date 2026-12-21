@@ -50,9 +50,9 @@ extension NivelRiesgoX on NivelRiesgo {
       case NivelRiesgo.moderado:
         return 'Riesgo Moderado';
       case NivelRiesgo.alertaCalibrada:
-        return 'Alerta Calibrada (F1)';
+        return 'Alerta Preventiva';
       case NivelRiesgo.alertaAltaP75:
-        return 'Alerta Alta (P75)';
+        return 'Alerta Crítica';
     }
   }
 
@@ -63,22 +63,22 @@ extension NivelRiesgoX on NivelRiesgo {
       case NivelRiesgo.moderado:
         return 'MODERADO';
       case NivelRiesgo.alertaCalibrada:
-        return 'ALERTA F1';
+        return 'PREVENTIVA';
       case NivelRiesgo.alertaAltaP75:
-        return 'ALERTA P75';
+        return 'CRÍTICA';
     }
   }
 
   String get clinicalGuidance {
     switch (this) {
       case NivelRiesgo.bajo:
-        return 'Demanda dentro del rango basal esperado.';
+        return 'Demanda dentro del rango habitual esperado.';
       case NivelRiesgo.moderado:
-        return 'Vigilancia activa en emergencia por acercamiento al corte.';
+        return 'Vigilancia activa por acercamiento al umbral preventivo.';
       case NivelRiesgo.alertaCalibrada:
-        return 'Supera el corte calibrado F1: reforzar preparación asistencial.';
+        return 'Supera el umbral de alerta preventiva: reforzar preparación asistencial.';
       case NivelRiesgo.alertaAltaP75:
-        return 'Supera el percentil 75 histórico: activar contingencia en Chiclayo.';
+        return 'Supera el umbral crítico histórico: activar plan de contingencia en Chiclayo.';
     }
   }
 
@@ -175,14 +175,36 @@ extension ModoInerciaX on ModoInercia {
     }
   }
 
+  String shortLabel(int diasSinDatoOficial) {
+    switch (this) {
+      case ModoInercia.real:
+        return 'Al día';
+      case ModoInercia.mixto:
+        return 'Combinada ($diasSinDatoOficial d)';
+      case ModoInercia.recursivo:
+        return 'Proyectada ($diasSinDatoOficial d)';
+    }
+  }
+
+  String fullLabel(int diasSinDatoOficial) {
+    switch (this) {
+      case ModoInercia.real:
+        return 'Datos oficiales al día';
+      case ModoInercia.mixto:
+        return 'Estimación combinada · $diasSinDatoOficial d sin reporte';
+      case ModoInercia.recursivo:
+        return 'Estimación proyectada · $diasSinDatoOficial d sin reporte';
+    }
+  }
+
   String describe(int diasSinDatoOficial) {
     switch (this) {
       case ModoInercia.real:
-        return 'Inercia 100 % real (datos oficiales MINSA/GERESA completos)';
+        return 'Basado en reportes oficiales recientes de MINSA/GERESA.';
       case ModoInercia.mixto:
-        return 'Inercia mixta ($diasSinDatoOficial días sin dato oficial)';
+        return 'Combina reportes oficiales recientes con proyecciones ($diasSinDatoOficial días pendientes).';
       case ModoInercia.recursivo:
-        return 'Inercia recursiva ($diasSinDatoOficial días sin dato oficial)';
+        return 'Sin cierre oficial reciente ($diasSinDatoOficial días); proyecta la tendencia con clima y calidad del aire.';
     }
   }
 }

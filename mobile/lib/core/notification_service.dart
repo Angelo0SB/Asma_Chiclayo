@@ -14,7 +14,7 @@ class LocalNotificationService implements AlertNotifier {
   static const String _channelId = 'alerta_asma_chiclayo_v1';
   static const String _channelName = 'Alertas Epidemiológicas Asma Chiclayo';
   static const String _channelDesc =
-      'Notificaciones locales cuando la estimación LightGBM supera el corte F1 o umbral P75.';
+      'Alertas locales cuando la estimación supera el umbral preventivo o crítico de emergencias por asma.';
 
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();

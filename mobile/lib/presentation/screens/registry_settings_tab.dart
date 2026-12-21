@@ -188,7 +188,7 @@ class _RegistrySettingsTabState extends State<RegistrySettingsTab> {
                     contentPadding: EdgeInsets.zero,
                     value: _allowOverrideOfficial,
                     title: const Text(
-                      'Sobrescribir dato oficial MINSA/tesis si existe',
+                      'Sobrescribir dato oficial MINSA si existe',
                       style: TextStyle(fontSize: 13),
                     ),
                     onChanged: (v) =>
@@ -313,19 +313,17 @@ class _RegistrySettingsTabState extends State<RegistrySettingsTab> {
                         : const Color(0xFFD97706),
                   ),
                   _InfoRow(
-                    label: 'Base de datos',
-                    value:
-                        '${health.baseDatos.motor} (${health.baseDatos.conectado ? 'Conectada' : 'Sin conexión'})',
+                    label: 'Conexión de datos',
+                    value: health.baseDatos.conectado ? 'Activa' : 'Sin conexión',
                   ),
                   _InfoRow(
                     label: 'Registros históricos',
                     value:
-                        '${health.baseDatos.registrosDiariosCargados} días (${health.baseDatos.rangoFechas?.fechaMin ?? '—'} a ${health.baseDatos.rangoFechas?.fechaMax ?? '—'})',
+                        '${health.baseDatos.registrosDiariosCargados} días (${AppFormatters.formatIsoDateShort(health.baseDatos.rangoFechas?.fechaMin)} a ${AppFormatters.formatIsoDateShort(health.baseDatos.rangoFechas?.fechaMax)})',
                   ),
-                  _InfoRow(
-                    label: 'Modelos predictivos',
-                    value:
-                        '${EpidemiologyConstants.officialModelLabel} (${health.modelosActivos.escalaDiaria?.nFeatures ?? 109} / ${health.modelosActivos.escalaSemanal?.nFeatures ?? 48} var.)',
+                  const _InfoRow(
+                    label: 'Modelo predictivo',
+                    value: EpidemiologyConstants.officialModelLabel,
                   ),
                 ],
                 const SizedBox(height: 12),
@@ -397,7 +395,7 @@ class _RegistrySettingsTabState extends State<RegistrySettingsTab> {
                   contentPadding: EdgeInsets.zero,
                   value: widget.controller.autoNotifyOnAlert,
                   title: const Text(
-                    'Notificar automáticamente al refrescar si hay alerta activa',
+                    'Avisarme automáticamente si existe alerta activa',
                     style: TextStyle(fontSize: 13),
                   ),
                   onChanged: (v) =>
@@ -419,7 +417,7 @@ class _RegistrySettingsTabState extends State<RegistrySettingsTab> {
                       );
                     },
                     icon: const Icon(Icons.notifications_active_outlined),
-                    label: const Text('Disparar notificación local de alerta'),
+                    label: const Text('Enviar notificación de prueba'),
                   ),
                 ),
               ],

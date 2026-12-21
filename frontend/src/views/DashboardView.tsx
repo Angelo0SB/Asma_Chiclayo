@@ -194,7 +194,7 @@ export function DashboardView({
               onClick={() => onInspectExplainDaily(hoy.fecha)}
               className="text-xs font-semibold text-[#0F766E] hover:underline"
             >
-              Ver TreeSHAP →
+              Ver factores de riesgo →
             </button>
           </div>
         </section>
@@ -249,7 +249,7 @@ export function DashboardView({
                   onClick={() => onInspectExplainDaily(manana.fecha)}
                   className="text-xs font-semibold text-[#0F766E] hover:underline"
                 >
-                  Ver TreeSHAP →
+                  Ver factores de riesgo →
                 </button>
               </div>
             </>
@@ -268,7 +268,7 @@ export function DashboardView({
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                      Semana Epidemiológica (W-SUN)
+                      Semana Epidemiológica (Lun–Dom)
                     </p>
                     <p className="mt-0.5 text-sm font-medium text-slate-700">
                       SE {semana.semana_iso} · {semana.anio_iso} (cierre{" "}
@@ -317,13 +317,13 @@ export function DashboardView({
                   onClick={() => onInspectExplainWeekly(semana.fecha_domingo)}
                   className="text-xs font-semibold text-[#0F766E] hover:underline"
                 >
-                  Ver TreeSHAP →
+                  Ver factores de riesgo →
                 </button>
               </div>
             </>
           ) : (
             <p className="text-sm text-slate-500">
-              No hay semana epidemiológica W-SUN completa disponible.
+              No hay semana epidemiológica completa disponible.
             </p>
           )}
         </section>
@@ -338,11 +338,11 @@ export function DashboardView({
                 Pronóstico Diario — Próximos 7 Días
               </h2>
               <p className="text-xs text-slate-500">
-                Comparación de atenciones estimadas frente a Corte F1 (9.80) y Umbral P75 (11.0)
+                Comparación de atenciones estimadas frente a alerta preventiva (9.8) y alerta crítica (11)
               </p>
             </div>
             <span className="text-xs font-medium text-slate-500">
-              Clic en una fila para explicar TreeSHAP
+              Clic en un día para ver los factores de riesgo
             </span>
           </div>
 
@@ -380,7 +380,7 @@ export function DashboardView({
                   stroke="#EA580C"
                   strokeDasharray="5 5"
                   label={{
-                    value: "Corte F1 (9.80)",
+                    value: "Alerta preventiva (9.8)",
                     position: "insideTopRight",
                     fill: "#EA580C",
                     fontSize: 11,
@@ -391,7 +391,7 @@ export function DashboardView({
                   stroke="#DC2626"
                   strokeDasharray="3 3"
                   label={{
-                    value: "P75 (11.0)",
+                    value: "Alerta crítica (11)",
                     position: "insideTopLeft",
                     fill: "#DC2626",
                     fontSize: 11,
@@ -606,19 +606,19 @@ export function DashboardView({
               <div className="mt-1.5 grid grid-cols-2 gap-1.5">
                 <span className="flex items-center gap-1.5">
                   <span className="h-2.5 w-2.5 rounded-full bg-[#15803D]" />
-                  Bajo (&lt; 80 % Corte F1)
+                  Bajo (rango habitual)
                 </span>
                 <span className="flex items-center gap-1.5">
                   <span className="h-2.5 w-2.5 rounded-full bg-[#D97706]" />
-                  Moderado (80 %–100 % F1)
+                  Moderado (en vigilancia)
                 </span>
                 <span className="flex items-center gap-1.5">
                   <span className="h-2.5 w-2.5 rounded-full bg-[#EA580C]" />
-                  Alerta F1 (≥ 9.80 / ≥ 72.28)
+                  Alerta Preventiva (≥ 9.8 / ≥ 72.3)
                 </span>
                 <span className="flex items-center gap-1.5">
                   <span className="h-2.5 w-2.5 rounded-full bg-[#DC2626]" />
-                  Alerta Alta P75 (≥ 11 / ≥ 73)
+                  Alerta Crítica (≥ 11 / ≥ 73)
                 </span>
               </div>
             </div>

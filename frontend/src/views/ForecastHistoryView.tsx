@@ -188,7 +188,7 @@ export function ForecastHistoryView({
                     : "text-slate-700 hover:text-slate-900"
                 }`}
               >
-                Semana Epidemiológica (W-SUN)
+                Semana Epidemiológica (Lun–Dom)
               </button>
             </div>
           </div>
@@ -284,17 +284,17 @@ export function ForecastHistoryView({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-bold text-[#0F2942]">
             Serie Real vs. Predicción LightGBM Poisson ({chartData.length}{" "}
-            {escala === "DIARIA" ? "días" : "semanas W-SUN"})
+            {escala === "DIARIA" ? "días" : "semanas"})
           </h3>
           <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600">
             <span>
-              Corte F1:{" "}
+              Alerta preventiva:{" "}
               <strong className="text-[#EA580C]">
-                {formatNumber(thresholds.corteF1, 2)}
+                {formatNumber(thresholds.corteF1, 1)}
               </strong>
             </span>
             <span>
-              Umbral P75:{" "}
+              Alerta crítica:{" "}
               <strong className="text-[#DC2626]">
                 {formatNumber(thresholds.umbralP75, 0)} {thresholds.unidad}
               </strong>
@@ -328,7 +328,7 @@ export function ForecastHistoryView({
                 <YAxis tick={{ fontSize: 11, fill: "#475569" }} />
                 <Tooltip
                   labelFormatter={(val: string) =>
-                    `${escala === "SEMANAL" ? "Cierre W-SUN: " : "Fecha: "}${formatIsoDateShort(val)}`
+                    `${escala === "SEMANAL" ? "Cierre domingo: " : "Fecha: "}${formatIsoDateShort(val)}`
                   }
                   formatter={(value, name) => {
                     if (value === null || value === undefined) {
@@ -363,7 +363,7 @@ export function ForecastHistoryView({
                   stroke="#EA580C"
                   strokeDasharray="5 5"
                   label={{
-                    value: `Corte F1 (${formatNumber(thresholds.corteF1, 2)})`,
+                    value: `Alerta preventiva (${formatNumber(thresholds.corteF1, 1)})`,
                     position: "insideTopRight",
                     fill: "#EA580C",
                     fontSize: 11,
@@ -374,7 +374,7 @@ export function ForecastHistoryView({
                   stroke="#DC2626"
                   strokeDasharray="3 3"
                   label={{
-                    value: `P75 (${formatNumber(thresholds.umbralP75, 0)})`,
+                    value: `Alerta crítica (${formatNumber(thresholds.umbralP75, 0)})`,
                     position: "insideTopLeft",
                     fill: "#DC2626",
                     fontSize: 11,
@@ -410,7 +410,7 @@ export function ForecastHistoryView({
         <h3 className="text-sm font-bold text-[#0F2942]">
           {escala === "DIARIA"
             ? "Horizonte de Pronóstico Diario (7 días)"
-            : "Últimas 12 Semanas Epidemiológicas (W-SUN)"}
+            : "Últimas 12 Semanas Epidemiológicas"}
         </h3>
 
         <div className="mt-3 overflow-x-auto">
@@ -421,11 +421,11 @@ export function ForecastHistoryView({
                   <th className="py-2 pr-3 font-semibold">Fecha</th>
                   <th className="py-2 pr-3 font-semibold">Predicción</th>
                   <th className="py-2 pr-3 font-semibold">Semáforo</th>
-                  <th className="py-2 pr-3 font-semibold">Modo Inercia</th>
+                  <th className="py-2 pr-3 font-semibold">Tipo de estimación</th>
                   <th className="py-2 pr-3 font-semibold">PM2.5 (µg/m³)</th>
                   <th className="py-2 pr-3 font-semibold">Temp (°C)</th>
                   <th className="py-2 pr-3 font-semibold">Humedad (g/kg)</th>
-                  <th className="py-2 text-right font-semibold">TreeSHAP</th>
+                  <th className="py-2 text-right font-semibold">Factores</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -473,13 +473,13 @@ export function ForecastHistoryView({
             <table className="w-full border-collapse text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-200 text-slate-500">
-                  <th className="py-2 pr-3 font-semibold">Cierre W-SUN</th>
+                  <th className="py-2 pr-3 font-semibold">Cierre domingo</th>
                   <th className="py-2 pr-3 font-semibold">Semana ISO</th>
                   <th className="py-2 pr-3 font-semibold">Asma Real</th>
                   <th className="py-2 pr-3 font-semibold">Predicción</th>
                   <th className="py-2 pr-3 font-semibold">Semáforo</th>
-                  <th className="py-2 pr-3 font-semibold">Inercia</th>
-                  <th className="py-2 text-right font-semibold">TreeSHAP</th>
+                  <th className="py-2 pr-3 font-semibold">Estimación</th>
+                  <th className="py-2 text-right font-semibold">Factores</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">

@@ -201,8 +201,7 @@ export function SimulatorView({
               Simulador de Escenarios ("¿Qué pasaría si...?")
             </h2>
             <p className="mt-0.5 text-xs text-slate-500">
-              Ajuste contaminantes y variables meteorológicas en memoria (sin alterar MariaDB) y evalúe el impacto en{" "}
-              <strong className="text-slate-700">LightGBM Poisson</strong> y TreeSHAP.
+              Ajuste contaminantes y variables meteorológicas para simular escenarios preventivos sin alterar los datos oficiales.
             </p>
           </div>
 
@@ -228,7 +227,7 @@ export function SimulatorView({
                     : "text-slate-700"
                 }`}
               >
-                Semanal (W-SUN)
+                Semanal (Lun–Dom)
               </button>
             </div>
 
@@ -247,7 +246,7 @@ export function SimulatorView({
               </label>
             ) : (
               <label className="flex flex-col gap-1 text-xs font-medium text-slate-600">
-                Domingo W-SUN base
+                Domingo de cierre base
                 <select
                   value={fechaBase}
                   onChange={(e) => {
@@ -551,8 +550,8 @@ export function SimulatorView({
                     </h3>
                     <p className="text-xs text-slate-500">
                       Ventana aplicada: {simData.ventana_exposicion_dias} día(s) ·
-                      Corte F1: {formatNumber(simData.corte_calibrado_f1, 2)} ·
-                      P75: {formatNumber(simData.umbral_alerta_p75, 0)}
+                      Alerta preventiva: {formatNumber(simData.corte_calibrado_f1, 1)} ·
+                      Alerta crítica: {formatNumber(simData.umbral_alerta_p75, 0)}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -627,7 +626,7 @@ export function SimulatorView({
 
               <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
                 <h3 className="text-sm font-bold text-[#0F2942]">
-                  Nuevo Desglose TreeSHAP del Escenario Simulado
+                  Factores del Escenario Simulado
                 </h3>
                 <p className="text-xs text-slate-500">
                   Top 10 factores que explican la predicción simulada ({formatNumber(simData.prediccion_simulada, 2)} casos).

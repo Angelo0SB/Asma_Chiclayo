@@ -227,7 +227,7 @@ class AppController extends ChangeNotifier {
     final hoy = current.hoy;
     final body =
         'Hoy (${hoy.fecha}): ${hoy.prediccion.toStringAsFixed(1)} casos estimados '
-        '(${hoy.nivelRiesgo.label}). Corte F1: ${hoy.corteCalibradoF1.toStringAsFixed(2)}.';
+        '(${hoy.nivelRiesgo.label}). Alerta preventiva: ${hoy.corteCalibradoF1.toStringAsFixed(1)}.';
     await notifier.showEpidemicAlert(
       title: hoy.alertaActiva
           ? '⚠️ Alerta Epidemiológica — Asma Chiclayo'

@@ -36,8 +36,8 @@ class InertiaBadge extends StatelessWidget {
             const SizedBox(width: 4),
             Text(
               compact
-                  ? '${modoInercia.apiValue} ($diasSinDatoOficial d)'
-                  : 'Inercia ${modoInercia.apiValue} · $diasSinDatoOficial d sin oficial',
+                  ? modoInercia.shortLabel(diasSinDatoOficial)
+                  : modoInercia.fullLabel(diasSinDatoOficial),
               style: TextStyle(
                 fontSize: compact ? 11 : 11.5,
                 fontWeight: FontWeight.w600,

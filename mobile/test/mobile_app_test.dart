@@ -196,8 +196,10 @@ void main() {
       // Pestaña 1: Inicio / Alertas
       expect(find.text('LightGBM Poisson — Doble Escala'), findsOneWidget);
       expect(find.text('10.3'), findsOneWidget);
-      expect(find.text('ALERTA F1'), findsNothing);
-      expect(find.text('Alerta Calibrada (F1)'), findsWidgets);
+      expect(find.text('Alerta Preventiva'), findsWidgets);
+      expect(find.textContaining('America/Lima'), findsNothing);
+      expect(find.textContaining('RECURSIVO'), findsNothing);
+      expect(find.textContaining('Corte F1'), findsNothing);
       final homeScrollable = find.descendant(
         of: find.byType(AlertsHomeTab),
         matching: find.byType(Scrollable),
@@ -213,23 +215,25 @@ void main() {
       await tester.tap(find.text('Pronóstico'));
       await tester.pumpAndSettle();
       expect(find.text('Pronóstico Epidemiológico'), findsOneWidget);
-      expect(find.text('12 Semanas (W-SUN)'), findsOneWidget);
+      expect(find.text('12 Semanas (Semanal)'), findsOneWidget);
 
-      await tester.tap(find.text('12 Semanas (W-SUN)'));
+      await tester.tap(find.text('12 Semanas (Semanal)'));
       await tester.pumpAndSettle();
       expect(find.textContaining('SE 50'), findsWidgets);
 
-      // Navegar a Pestaña 3: Factores SHAP
+      // Navegar a Pestaña 3: Factores
       await tester.tap(find.text('Factores'));
       await tester.pumpAndSettle();
-      expect(find.text('Explicabilidad Local TreeSHAP'), findsOneWidget);
+      expect(find.text('Factores que Explican el Riesgo'), findsOneWidget);
+      expect(find.textContaining('TreeSHAP'), findsNothing);
+      expect(find.textContaining('tesis'), findsNothing);
       expect(find.text('PM2.5 promedio diario'), findsOneWidget);
       final shapScrollable = find.descendant(
         of: find.byType(ShapFactorsTab),
         matching: find.byType(Scrollable),
       );
       await tester.scrollUntilVisible(
-        find.text('Resumen por Bloques de la Tesis'),
+        find.text('Resumen por Dimensión de Riesgo'),
         300,
         scrollable: shapScrollable.first,
       );
@@ -283,7 +287,7 @@ void main() {
       );
 
       // Probar botón de notificación local
-      final notifyBtn = find.text('Disparar notificación local de alerta');
+      final notifyBtn = find.text('Enviar notificación de prueba');
       await tester.scrollUntilVisible(
         notifyBtn,
         300,

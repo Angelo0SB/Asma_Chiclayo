@@ -128,7 +128,7 @@ class _ModelHeaderBanner extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  'Referencia: ${AppFormatters.formatIsoDateShort(summary.fechaReferencia)} (${summary.zonaHoraria})',
+                  'Referencia: ${AppFormatters.formatIsoDateShort(summary.fechaReferencia)} · Chiclayo (UTC-5)',
                   style: const TextStyle(
                     fontSize: 11.5,
                     color: AppTheme.slateMuted,
@@ -297,7 +297,7 @@ class _WeeklyAlertCard extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        'Cierre domingo (W-SUN): ${AppFormatters.formatIsoDateShort(item.fechaDomingo)}',
+                        'Cierre domingo: ${AppFormatters.formatIsoDateShort(item.fechaDomingo)}',
                         style: const TextStyle(
                           fontSize: 12,
                           color: AppTheme.slateMuted,

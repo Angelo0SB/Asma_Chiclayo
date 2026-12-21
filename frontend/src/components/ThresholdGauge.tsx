@@ -35,23 +35,23 @@ export function ThresholdGauge({
         <div
           className="absolute -top-1 bottom-[-4px] w-0.5 bg-[#EA580C]"
           style={{ left: `${f1Pct}%` }}
-          title={`Corte Calibrado F1: ${formatNumber(corteF1, 2)} ${unidad}`}
+          title={`Umbral de alerta preventiva calibrado: ${formatNumber(corteF1, 2)} ${unidad}`}
         />
         <div
           className="absolute -top-1 bottom-[-4px] w-0.5 bg-[#DC2626]"
           style={{ left: `${p75Pct}%` }}
-          title={`Umbral Alto P75: ${formatNumber(umbralP75, 0)} ${unidad}`}
+          title={`Umbral de alerta crítica histórica: ${formatNumber(umbralP75, 0)} ${unidad}`}
         />
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
         <span>
-          Corte F1:{" "}
+          Alerta preventiva:{" "}
           <strong className="text-[#EA580C]">
-            {formatNumber(corteF1, 2)}
+            {formatNumber(corteF1, 1)}
           </strong>
         </span>
         <span>
-          Umbral P75:{" "}
+          Alerta crítica:{" "}
           <strong className="text-[#DC2626]">
             {formatNumber(umbralP75, 0)}
           </strong>{" "}

@@ -214,9 +214,30 @@ def calcular_humedad_especifica_gkg(
     Convierte humedad relativa (%) y temperatura (°C) a humedad específica q (g/kg)
     mediante la ecuación psicrométrica de Bolton/Tetens requerida por el modelo.
     """
-    es = 6.112 * np.exp((17.67 * temp_c) / (temp_c + 243.5))
-    e = (rh_pct / 100.0) * es
-    q_gkg = 1000.0 * (0.622 * e) / (pressure_hpa - 0.378 * e)
+    if isinstance(temp_c, pd.Series):
+        t: float | np.ndarray | pd.Series = pd.to_numeric(temp_c, errors="coerce").astype(float)
+    elif isinstance(temp_c, np.ndarray):
+        t = np.asarray(temp_c, dtype=float)
+    else:
+        t = float(temp_c)
+
+    if isinstance(rh_pct, pd.Series):
+        rh: float | np.ndarray | pd.Series = pd.to_numeric(rh_pct, errors="coerce").astype(float)
+    elif isinstance(rh_pct, np.ndarray):
+        rh = np.asarray(rh_pct, dtype=float)
+    else:
+        rh = float(rh_pct)
+
+    if isinstance(pressure_hpa, pd.Series):
+        p: float | np.ndarray | pd.Series = pd.to_numeric(pressure_hpa, errors="coerce").astype(float)
+    elif isinstance(pressure_hpa, np.ndarray):
+        p = np.asarray(pressure_hpa, dtype=float)
+    else:
+        p = float(pressure_hpa)
+
+    es = 6.112 * np.exp((17.67 * t) / (t + 243.5))
+    e = (rh / 100.0) * es
+    q_gkg = 1000.0 * (0.622 * e) / (p - 0.378 * e)
     return q_gkg
 
 

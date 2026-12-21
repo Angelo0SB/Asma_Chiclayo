@@ -225,10 +225,10 @@ export function DataManagementView({ summary }: DataManagementViewProps) {
             <div>
               <h2 className="flex items-center gap-2 text-base font-bold text-[#0F2942]">
                 <DatabaseZap className="h-5 w-5 text-[#0F766E]" />
-                Sincronización Cubo Oficial MINSA
+                Actualización de Datos Oficiales MINSA
               </h2>
               <p className="mt-0.5 text-xs text-slate-500">
-                Descarga en streaming (~162 MB), detección SHA-256 e ingesta CIE-10 J45–J46 en emergencia (Chiclayo).
+                Descarga y actualiza los registros oficiales de emergencias por asma (CIE-10: J45–J46) en la provincia de Chiclayo.
               </p>
             </div>
           </div>
@@ -241,7 +241,7 @@ export function DataManagementView({ summary }: DataManagementViewProps) {
               </p>
             </div>
             <div>
-              <span className="text-slate-500">Última ejecución ETL:</span>
+              <span className="text-slate-500">Última actualización:</span>
               <p className="font-semibold text-slate-800">
                 {formatDateTimeLima(estado?.ultima_sincronizacion_minsa)} (
                 {estado?.estado_ultima_sincronizacion_minsa ?? "—"})
@@ -257,7 +257,7 @@ export function DataManagementView({ summary }: DataManagementViewProps) {
                 onChange={(e) => setForceMinsa(e.target.checked)}
                 className="h-4 w-4 rounded border-slate-300 text-[#0F766E]"
               />
-              Forzar reproceso aunque SHA-256 no cambie
+              Forzar actualización aunque no haya cambios nuevos
             </label>
 
             <button
@@ -561,10 +561,10 @@ export function DataManagementView({ summary }: DataManagementViewProps) {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 className="text-sm font-bold text-[#0F2942]">
-              Bitácora de Ejecuciones ETL (<code>etl_sync_logs</code>)
+              Historial de Actualizaciones
             </h3>
             <p className="text-xs text-slate-500">
-              Auditoría cronológica de descargas MINSA y sincronizaciones Open-Meteo.
+              Registro cronológico de actualizaciones de datos MINSA y Open-Meteo.
             </p>
           </div>
 
@@ -600,7 +600,7 @@ export function DataManagementView({ summary }: DataManagementViewProps) {
                 <th className="py-2 pr-3 font-semibold">Tipo</th>
                 <th className="py-2 pr-3 font-semibold">Estado</th>
                 <th className="py-2 pr-3 font-semibold">Filas</th>
-                <th className="py-2 pr-3 font-semibold">SHA-256</th>
+                <th className="py-2 pr-3 font-semibold">Verificación</th>
                 <th className="py-2 pr-3 font-semibold">Detalle</th>
                 <th className="py-2 text-right font-semibold">Ejecutado</th>
               </tr>

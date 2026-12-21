@@ -428,3 +428,63 @@ def test_endpoints_fase2_http_200_y_simulador_inmutable() -> None:
         max_updated_after = session.scalar(select(func.max(DailyRecord.updated_at)))
         assert count_after == count_before
         assert max_updated_after == max_updated_before
+
+
+def test_open_meteo_sync_solo_forecast_sin_archive_no_falla_ufunc_exp() -> None:
+    """
+    Regresión: cuando resolved_start > today - 2 (p. ej. segunda sincronización el mismo día),
+    df_w_arch queda vacío y NO debe generar dtype=object ni fallar en np.exp.
+    """
+    today = datetime.now(ZoneInfo("America/Lima")).date()
+    start_day = today - timedelta(days=1)
+    end_day = today + timedelta(days=7)
+
+    mem_engine = create_engine("sqlite+pysqlite:///:memory:")
+    Base.metadata.create_all(bind=mem_engine)
+
+    def _mock_handler(request: httpx.Request) -> httpx.Response:
+        url = str(request.url)
+        if "archive-api.open-meteo.com" in url:
+            raise AssertionError("No debería consultar archive-api en ventana solo forecast.")
+
+        hrs = pd.date_range(
+            datetime.combine(today - timedelta(days=7), datetime.min.time()),
+            datetime.combine(end_day, datetime.min.time()) + timedelta(hours=23),
+            freq="h",
+        )
+        if "api.open-meteo.com/v1/forecast" in url:
+            return httpx.Response(
+                200,
+                json={
+                    "hourly": {
+                        "time": [t.strftime("%Y-%m-%dT%H:%M") for t in hrs],
+                        "temperature_2m": [22.0 + 2.0 * np.sin(t.hour / 24 * 2 * np.pi) for t in hrs],
+                        "relative_humidity_2m": [78.0 for _ in hrs],
+                        "surface_pressure": [1012.5 for _ in hrs],
+                    }
+                },
+            )
+        return httpx.Response(
+            200,
+            json={
+                "hourly": {
+                    "time": [t.strftime("%Y-%m-%dT%H:%M") for t in hrs],
+                    "pm2_5": [11.5 for _ in hrs],
+                    "sulphur_dioxide": [0.8 for _ in hrs],
+                }
+            },
+        )
+
+    transport = httpx.MockTransport(_mock_handler)
+    with httpx.Client(transport=transport) as client, Session(mem_engine) as session:
+        service = OpenMeteoService(http_client=client)
+        result = service.sync_weather(
+            session,
+            start_date=start_day,
+            forecast_days_ahead=7,
+        )
+
+    assert result["estado"] == "COMPLETADO"
+    assert result["dias_archivo"] == 0
+    assert result["dias_pronostico"] == (end_day - start_day).days + 1
+    assert 10.0 <= result["humedad_especifica_gkg_rango"]["min"] <= 22.0

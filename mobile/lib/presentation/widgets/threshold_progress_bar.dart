@@ -81,7 +81,7 @@ class ThresholdProgressBar extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'Corte F1: ${corteF1.toStringAsFixed(2)}',
+              'Alerta preventiva: ${corteF1.toStringAsFixed(1)}',
               style: const TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
@@ -89,7 +89,7 @@ class ThresholdProgressBar extends StatelessWidget {
               ),
             ),
             Text(
-              'Umbral P75: ${umbralP75.toStringAsFixed(1)}',
+              'Alerta crítica: ${umbralP75.toStringAsFixed(0)}',
               style: const TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,

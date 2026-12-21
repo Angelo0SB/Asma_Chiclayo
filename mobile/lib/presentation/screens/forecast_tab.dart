@@ -57,7 +57,7 @@ class _ForecastTabState extends State<ForecastTab> {
                   ),
                   const SizedBox(height: 4),
                   const Text(
-                    'Comparación frente a Corte F1 y Umbral P75 (LightGBM Poisson)',
+                    'Comparación frente a alerta preventiva y crítica (LightGBM Poisson)',
                     style: TextStyle(fontSize: 12, color: AppTheme.slateMuted),
                   ),
                   const SizedBox(height: 12),
@@ -66,12 +66,12 @@ class _ForecastTabState extends State<ForecastTab> {
                       ButtonSegment(
                         value: ForecastScaleMode.diaria,
                         icon: Icon(Icons.today_outlined, size: 17),
-                        label: Text('7 Días (Diaria)'),
+                        label: Text('7 Días (Diario)'),
                       ),
                       ButtonSegment(
                         value: ForecastScaleMode.semanal,
                         icon: Icon(Icons.date_range_outlined, size: 17),
-                        label: Text('12 Semanas (W-SUN)'),
+                        label: Text('12 Semanas (Semanal)'),
                       ),
                     ],
                     selected: {_scaleMode},
@@ -164,7 +164,7 @@ class _WeeklyForecastBody extends StatelessWidget {
       return const Card(
         child: Padding(
           padding: EdgeInsets.all(20),
-          child: Text('No hay estimaciones semanales W-SUN disponibles.'),
+          child: Text('No hay estimaciones semanales disponibles.'),
         ),
       );
     }
@@ -183,7 +183,7 @@ class _WeeklyForecastBody extends StatelessWidget {
     return Column(
       children: [
         _ForecastBarChartCard(
-          title: 'Últimas ${items.length} semanas epidemiológicas (W-SUN)',
+          title: 'Últimas ${items.length} semanas epidemiológicas',
           corteF1: corte,
           umbralP75: p75,
           maxY: maxY,
@@ -262,11 +262,11 @@ class _ForecastBarChartCard extends StatelessWidget {
               children: [
                 _LegendDot(
                   color: const Color(0xFFEA580C),
-                  label: 'Corte F1 (${corteF1.toStringAsFixed(2)})',
+                  label: 'Alerta preventiva (${corteF1.toStringAsFixed(1)})',
                 ),
                 _LegendDot(
                   color: const Color(0xFFDC2626),
-                  label: 'Umbral P75 (${umbralP75.toStringAsFixed(1)})',
+                  label: 'Alerta crítica (${umbralP75.toStringAsFixed(0)})',
                 ),
               ],
             ),

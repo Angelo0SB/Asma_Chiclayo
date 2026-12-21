@@ -34,37 +34,37 @@ export const RISK_META: Record<
     textClass: "text-[#15803D]",
     borderClass: "border-emerald-200",
     dotClass: "bg-[#15803D]",
-    description: "Por debajo del 80 % del corte calibrado F1.",
+    description: "Demanda dentro del rango habitual esperado.",
   },
   MODERADO: {
-    label: "Vigilancia / Moderado",
+    label: "Vigilancia Moderada",
     shortLabel: "Moderado",
     hex: "#D97706",
     bgClass: "bg-amber-50",
     textClass: "text-[#D97706]",
     borderClass: "border-amber-200",
     dotClass: "bg-[#D97706]",
-    description: "Entre el 80 % y el 100 % del corte calibrado F1.",
+    description: "Acercamiento al umbral de alerta preventiva.",
   },
   ALERTA_CALIBRADA: {
-    label: "Alerta Operativa Calibrada",
-    shortLabel: "Alerta F1",
+    label: "Alerta Preventiva",
+    shortLabel: "Alerta Preventiva",
     hex: "#EA580C",
     bgClass: "bg-orange-50",
     textClass: "text-[#EA580C]",
     borderClass: "border-orange-200",
     dotClass: "bg-[#EA580C]",
-    description: "Supera el punto de corte óptimo F1 de la tesis.",
+    description: "Supera el umbral de alerta preventiva (9.8 casos/día o 72.3 casos/sem).",
   },
   ALERTA_ALTA_P75: {
-    label: "Alerta Alta (P75)",
-    shortLabel: "Alerta Alta P75",
+    label: "Alerta Crítica",
+    shortLabel: "Alerta Crítica",
     hex: "#DC2626",
     bgClass: "bg-red-50",
     textClass: "text-[#DC2626]",
     borderClass: "border-red-200",
     dotClass: "bg-[#DC2626]",
-    description: "Supera el percentil 75 histórico de emergencias.",
+    description: "Supera el umbral crítico de alta demanda histórica (11 casos/día o 73 casos/sem).",
   },
 };
 
@@ -77,19 +77,19 @@ export const INERTIA_META: Record<
   }
 > = {
   REAL: {
-    label: "Inercia REAL",
+    label: "Datos oficiales al día",
     badgeClass: "bg-emerald-50 text-emerald-800 border-emerald-200",
-    detailPrefix: "Basada en conteos epidemiológicos observados",
+    detailPrefix: "Calculado con reportes oficiales recientes de MINSA/GERESA",
   },
   MIXTO: {
-    label: "Inercia MIXTA",
+    label: "Estimación combinada",
     badgeClass: "bg-amber-50 text-amber-800 border-amber-200",
-    detailPrefix: "Combina conteos reales y estimaciones autoregresivas",
+    detailPrefix: "Combina reportes oficiales recientes con proyecciones de los días pendientes",
   },
   RECURSIVO: {
-    label: "Inercia RECURSIVA",
+    label: "Estimación proyectada",
     badgeClass: "bg-sky-50 text-sky-900 border-sky-200",
-    detailPrefix: "Pendiente de cierre mensual MINSA",
+    detailPrefix: "Sin cierre oficial reciente; proyecta la tendencia con clima y calidad del aire",
   },
 };
 
